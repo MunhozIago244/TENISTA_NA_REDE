@@ -1,0 +1,49 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Perfil {
+  ALUNO       @map("aluno")
+  PROFESSOR  @map("professor")
+  COORDENADOR @map("coordenador")
+}
+
+enum PostStatus {
+  PENDENTE  @map("pendente")
+  APROVADO  @map("aprovado")
+  REPROVADO @map("reprovado")
+}
+
+model User {
+  id       Int      @id @default(autoincrement())
+  nome     String
+  email    String   @unique
+  senha    String
+  perfil   Perfil
+  criadoEm DateTime @default(now()) @map("criado_em")
+  posts    Post[]
+
+  @@index([perfil])
+  @@map("users")
+}
+
+model Post {
+  id          Int        @id @default(autoincrement())
+  titulo      String
+  conteudo    String
+  autorId     Int        @map("autor_id")
+  autor       User       @relation(fields: [autorId], references: [id], onDelete: Restrict)
+  status      PostStatus @default(PENDENTE)
+  feedback    String?
+  criadoEm    DateTime   @default(now()) @map("criado_em")
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em")
+
+  @@index([status, criadoEm])
+  @@index([autorId, criadoEm])
+  @@map("posts")
+}

@@ -1,0 +1,7 @@
+node_modules/
+database.sqlite
+*.sqlite
+.env
+npm-debug.log*
+dist/
+src/generated/prisma/
